@@ -60,4 +60,9 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
-
+    def riempimento_lista_rotta(self):
+        self._view.lista_visualizzazione_3.controls.clear()
+        if len(list(self._model.ricerca_rotta_minima(float(self._view.txt_soglia.value)))) > 0:
+            for cammino in self._model.ricerca_rotta_minima(float(self._view.txt_soglia.value)):
+                print('controller')
+                #self._view.lista_visualizzazione_3.controls.append(ft.Text(f'{cammino}'))
