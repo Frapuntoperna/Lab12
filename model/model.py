@@ -1,5 +1,7 @@
 import networkx as nx
 from database.dao import DAO
+from model.archi import Arco
+
 class Model:
     def __init__(self):
         """Definire le strutture dati utili"""
@@ -17,14 +19,15 @@ class Model:
         dao = DAO()
         lista_cammino = dao.get_cammino()
         self.G.clear()
-
+        self.lista_archi = []
         for cammino in lista_cammino:
+
+            self.lista_archi.append(Arco(cammino[0], cammino[1], cammino[2]))
             if cammino[3] <= year:
                 self.G.add_edge(cammino[0], cammino[1], weight=cammino[2])
 
-        dao.get_magazzini()
+        self.lista_magazzini = dao.get_magazzini()
 
-        print(self.G)
 
     def get_edges_weight_min_max(self):
         """
@@ -70,13 +73,21 @@ class Model:
             if self.G[u][v]['weight']> soglia:
                 self.sub_G.add_edge(u, v, weight = self.G[u][v]['weight'])
 
-        if self.sub_G.number_of_nodes()<3:
-            print(f'cammino troppo corto')
-            self.sub_g = None
+        cammini = nx.all_pairs_dijkstra(self.sub_G)
+        cammino_più_breve = None
+        peso_minimo = float('inf')
+        for tupla in cammini:
+            tupla_dizionari = tupla[1]
 
-        cammini = nx.shortest_path(self.sub_G, weight=None, method='dijkstra')
-        lista_cammini_completi=[]
+            dizionario_pesi = tupla_dizionari[0]
+            dizionario_cammini = tupla_dizionari[1]
 
-        for cammino in cammini:
-            lista_cammini_completi.append(list(cammino[1].values())[-1])
+            for cammino in dizionario_cammini:
+                if len(dizionario_cammini[cammino]) >= 3:
+                    lista=[dizionario_cammini[cammino], dizionario_pesi[cammino]]
 
+                if len(dizionario_cammini[cammino]) >= 3 and dizionario_pesi[cammino] < peso_minimo:
+                    cammino_più_breve = dizionario_cammini[cammino]
+                    peso_minimo = dizionario_pesi[cammino]
+
+        return cammino_più_breve

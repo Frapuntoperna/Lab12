@@ -1,6 +1,9 @@
 import flet as ft
 from UI.view import View
+from model.archi import Arco
 from model.model import Model
+from model.magazzino import Magazzino
+
 
 
 class Controller:
@@ -62,7 +65,22 @@ class Controller:
     # TODO
     def riempimento_lista_rotta(self):
         self._view.lista_visualizzazione_3.controls.clear()
-        if len(list(self._model.ricerca_rotta_minima(float(self._view.txt_soglia.value)))) > 0:
-            for cammino in self._model.ricerca_rotta_minima(float(self._view.txt_soglia.value)):
-                print('controller')
-                #self._view.lista_visualizzazione_3.controls.append(ft.Text(f'{cammino}'))
+        lista_cammino = self._model.ricerca_rotta_minima(float(self._view.txt_soglia.value))
+        if len(lista_cammino) > 0:
+            for i in range(len(lista_cammino)-1):
+                for magazzino in self._model.lista_magazzini:
+                    if magazzino.id == lista_cammino[i]:
+                        nome_1 = magazzino.nome
+                        citta_1 = magazzino.citta
+
+                    if magazzino.id == lista_cammino[i+1]:
+                        nome_2 = magazzino.nome
+                        citta_2 = magazzino.citta
+
+
+                for arco in self._model.lista_archi:
+                    if arco.id_magazzino_1 == lista_cammino[i] and arco.id_magazzino_2 == lista_cammino[i+1]:
+                        peso = arco.peso
+
+
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(f'[{lista_cammino[i]}] {nome_1} ({citta_1}) ---> [{lista_cammino[i+1]}] {nome_2} ({citta_2})'))
