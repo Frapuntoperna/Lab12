@@ -1,4 +1,5 @@
 from database.DB_connect import DBConnect
+from model.magazzino import Magazzino
 
 class DAO:
     """
@@ -29,3 +30,22 @@ class DAO:
             lista_cammino.append([row[0], row[1], fattore_strada, row[4]])
 
         return lista_cammino
+
+    def get_magazzini(self):
+
+        cnx = DBConnect.get_connection()
+        cursor = cnx.cursor()
+
+        query='''select * 
+                    from magazzino'''
+
+        cursor.execute(query)
+        lista_magazzini = []
+
+        for row in cursor:
+            lista_magazzini.append(Magazzino(*row))
+
+        cursor.close()
+        cnx.close()
+
+        return lista_magazzini
